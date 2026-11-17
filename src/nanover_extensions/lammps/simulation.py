@@ -54,6 +54,7 @@ class LAMMPSSimulation:
         generate_bonds: bool = True,
         quiet: bool = False,
         omp_threads: int | None = None,
+        always_pre: bool = False,
     ) -> None:
         self.input_script = input_script
         self.include_velocities = include_velocities
@@ -62,6 +63,7 @@ class LAMMPSSimulation:
         self.frame_interval = frame_interval_steps
         self.type_to_atomic_number = type_to_atomic_number or {}
         self.name = Path(input_script).stem
+        self.always_pre = always_pre
 
         cmdargs = ["-screen", "none"] if quiet else []
         if omp_threads is not None:
@@ -92,7 +94,7 @@ class LAMMPSSimulation:
         self._needs_pre: bool = True  # True after reset() until first step()
 
     def step(self, n: int = 1) -> None:
-        if self._needs_pre:
+        if self._needs_pre or self.always_pre:
             self.lmp.command(f"run {int(n)} post no")
             self._needs_pre = False
         else:

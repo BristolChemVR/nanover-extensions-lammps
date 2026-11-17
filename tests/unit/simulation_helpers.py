@@ -38,6 +38,7 @@ def make_simulation(lmp: Any, **overrides: Any) -> LAMMPSSimulation:
         "_particle_elements": None,
         "_imd_force_manager": None,
         "_needs_pre": True,
+        "always_pre": False,
     }
     defaults.update(overrides)
     for key, value in defaults.items():

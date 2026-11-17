@@ -41,3 +41,14 @@ def test_the_first_run_after_a_reset_sets_up_the_new_fix(lmp: FakeLammps) -> Non
     sim.step(5)
 
     assert lmp.commands[-1] == "run 5 post no"
+
+
+def test_always_pre_sets_up_every_run(lmp: FakeLammps) -> None:
+    # `fix deform` is silently inert under `pre no`: the box never moves, so a stage that
+    # deforms the cell has to pay for setup on every run instead of only the first.
+    sim = make_simulation(lmp=lmp, always_pre=True)
+
+    sim.step(5)
+    sim.step(5)
+
+    assert lmp.commands == ["run 5 post no", "run 5 post no"]
