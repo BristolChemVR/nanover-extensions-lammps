@@ -1,0 +1,46 @@
+# DATE: 2016-07-29 UNITS: real CONTRIBUTOR: Todd Zeitler, tzeitle@sandia.gov CITATION: none
+# nb3b/harmonic (nonbonded 3-body harmonic) parameters for various elements
+#
+# multiple entries can be added to this file, LAMMPS reads the ones it needs
+#
+# these entries are in LAMMPS "real" units:
+#   k [kcal/mol/rad^2], theta_0 [degrees], cutoff [Angstroms]
+#
+# format of a single entry (one or more lines):
+#   element 1 (central atom), element 2, element 3,
+#   k_theta, theta_0, cutoff
+#
+# (ijj)-->determines cutoff for i-j distance
+# (jik)-->determines k, theta_0 for i-j-k angle term
+#
+# ielem jelem kelem	k               theta_0         cutoff
+#  Si    O     O        48.36350382	26.16395793     6.0
+#  Al    O     O        48.36350382     26.16395793     6.0
+#  O     Si    Si       48.36350832     26.16395793     6.0
+   Si    Si    Si       0               0               0
+   Si    Si    Al       0               0               0
+   Si    Si    O        0               0               0
+   Si    Al    Si       0               0               0
+   Si    Al    Al       0               0               0
+   Si    Al    O        0               0               0
+   Si    O     Si       0               0               0
+   Si    O     Al       0               0               0
+   Si    O     O        48.36350382         109.47          3.0
+   Al    Si    Si       0               0               0
+   Al    Si    Al       0               0               0
+   Al    Si    O        0               0               0
+   Al    Al    Si       0               0               0
+   Al    Al    Al       0               0               0
+   Al    Al    O        0               0               0
+   Al    O     Si       0               0               0
+   Al    O     Al       0               0               0
+   Al    O     O        48.36350382         109.47          3.0
+   O     Si    Si       0               0               0
+   O     Si    Al       0               0               0
+   O     Si    O        0               0               0
+   O     Al    Si       0               0               0
+   O     Al    Al       0               0               0
+   O     Al    O        0               0               0
+   O     O     Si       0               0               0
+   O     O     Al       0               0               0
+   O     O     O        0               0               0

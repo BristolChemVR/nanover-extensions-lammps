@@ -1,0 +1,62 @@
+# =============================================================================
+#  zeolite_VR_Input.in  --  interactive VR (iMD) driver script
+#
+#  An aromatic aldehyde ("promoter") inside an all-silica MFI zeolite, handed
+#  to NanoVer:
+#
+#      sim = LAMMPSSimulation("zeolite_VR_Input.in", frame_interval_steps=5)
+#
+#  Three things here are deliberate and load-bearing:
+#
+#  1. There is NO `run` command.  LAMMPSSimulation executes this script once,
+#     synchronously, at construction; anything run here would have finished
+#     before VR ever saw it.  NanoVer's stepping loop drives the dynamics.
+#  2. The two NVT thermostats are left fixed at the end.  If they were unfixed,
+#     no integrator would remain and the atoms would simply not move.
+#  3. There is no `fix recenter` (see the note further down) and no dump: a
+#     trajectory on disk is of no use to a VR session.
+# =============================================================================
+
+units           real
+atom_style      full
+
+# Styles must be declared BEFORE read_data: the data file embeds its own Coeffs
+# sections and needs the styles to already exist.
+bond_style      harmonic
+angle_style     harmonic
+dihedral_style  opls
+improper_style  cvff
+
+read_data       zeolite_promoter.data
+
+# Pair styles + coefficients for the framework (nb3b/harmonic + Buckingham) and
+# the organic (OPLS lj/cut), plus long-range Coulomb.  Reads SiO.nb3b.harmonic.
+include         pair.ff
+
+timestep        0.5
+
+variable        temp equal 423
+
+group           promoter type 1 2 3 4 5
+group           zeolite  type 7 8
+
+# The data file holds eight promoter molecules, one per unit cell of the 2x2x2
+# supercell.  Keep only molecule 11 -- the most central one, so a VR user can
+# drag it a long way before it leaves the box -- and delete the other seven.
+# Eight molecules all diffusing at once make it hard to see which one you have
+# hold of; comment these two lines out to keep the full loading.
+group           other_promoters molecule 1 3 5 7 9 13 15
+delete_atoms    group other_promoters bond yes
+reset_atom_ids
+
+fix             z zeolite  nvt temp $(v_temp) $(v_temp) 200
+fix             p promoter nvt temp $(v_temp) $(v_temp) 200
+
+# No `fix recenter`: it resets the centre of mass every step, which cancels an
+# IMD pull exactly and makes the promoter impossible to drag.  Periodic
+# momentum zeroing stops the slow drift it was there to prevent, without
+# fighting the user.
+fix             momentum_ctrl all momentum 100 linear 1 1 1
+
+thermo_style    custom step temp pe ke etotal press
+thermo          2000

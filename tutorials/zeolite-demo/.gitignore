@@ -1,0 +1,6 @@
+# LAMMPS writes these whenever the notebook runs a simulation.
+inputs/log.lammps
+inputs/*.log
+
+# VR recordings made from the notebook.
+recordings/
